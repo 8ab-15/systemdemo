@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>果真鲜 - 每天一个果，医生远离我</title>
+    <style>
+        /* --- CSS 变量与重置 --- */
+        :root {
+            --primary-color: #ff6b6b; /* 活力的珊瑚红 */
+            --secondary-color: #51cf66; /* 清新的草绿 */
+            --bg-color: #f8f9fa; /* 极简灰白背景 */
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --text-gray: #999999;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --radius-sm: 6px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        input {
+            outline: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        /* === 新增：页面加载时的淡入动画 === */
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body {
+            animation: pageFadeIn 0.6s ease-out;
+        }
+
+        /* --- 加载动画 --- */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-icon {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #eee;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- 导航栏 --- */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            /* 新增：添加过渡动画 */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* 新增：导航栏滚动隐藏动画 */
+        .header-hidden {
+            transform: translateY(-100%);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            /* 新增：logo悬停动画 */
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        /* 搜索栏 */
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            background-color: var(--bg-color);
+            border-radius: var(--radius);
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            transition: var(--transition);
+            /* 新增：输入框焦点动画 */
+            transform: translateZ(0);
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+            /* 新增：添加缩放效果 */
+            transform: scale(1.02);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            /* 新增：搜索图标悬停动画 */
+            transition: var(--transition);
+        }
+
+        .search-box:hover .search-icon {
+            color: var(--primary-color);
+            transform: translateY(-50%) rotate(8deg);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        /* 新增：导航链接悬停下划线动画 */
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            /* 新增：购物车悬停动画 */
+            transition: transform 0.3s ease;
+        }
+
+        .cart-wrapper:hover {
+            transform: scale(1.1) rotate(8deg);
+        }
+
+        .cart-icon {
+            font-size: 1.2rem;
+            transition: var(--transition);
+            color: var(--text-dark);
+        }
+
+        .cart-icon:hover {
+            color: var(--primary-color);
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 0.8rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            /* 新增：购物车数量脉冲动画 */
+            animation: pulse 2s infinite;
+        }
+
+        /* 新增：脉冲动画 */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        /* --- 商品分类 --- */
+        .category-section {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 2rem;
+        }
+
+        .category-list {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .category-item {
+            padding: 0.5rem 1.2rem;
+            background-color: var(--card-bg);
+            border-radius: var(--radius-sm);
+            color: var(--text-dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            /* 新增：分类项悬停动画 */
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .category-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+            z-index: -1;
+        }
+
+        .category-item:hover::before {
+            left: 100%;
+        }
+
+        .category-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            /* 新增：激活状态弹跳动画 */
+            animation: bounce 0.4s ease;
+        }
+
+        .category-item:hover:not(.active) {
+            background-color: #f0f0f0;
+            /* 新增：悬停上浮效果 */
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* 新增：弹跳动画 */
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* --- 商品卡片区域 --- */
+        .goods-container {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .fruit-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            /* 新增：卡片初始状态 */
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        /* 新增：卡片入场动画 */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 新增：卡片悬停动画 */
+        .fruit-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-8px);
+        }
+
+        .fruit-card.selected {
+            border: 2px solid var(--primary-color);
+            /* 新增：选中状态发光动画 */
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        /* 新增：发光动画 */
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+            }
+            to {
+                box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+            }
+        }
+
+        .stock-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background-color: rgba(255, 107, 107, 0.9);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            /* 新增：库存标签入场动画 */
+            animation: slideInLeft 0.3s ease;
+        }
+
+        /* 新增：滑入动画 */
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .stock-tag.out-of-stock {
+            background-color: var(--text-gray);
+        }
+
+        .fruit-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            /* 新增：图片悬停缩放动画 */
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 新增：图片悬停时缩放 */
+        .fruit-card:hover .fruit-img {
+            transform: scale(1.05);
+        }
+
+        .fruit-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .fruit-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            /* 新增：名称文本动画 */
+            transition: color 0.3s ease;
+        }
+
+        /* 新增：悬停时改变名称颜色 */
+        .fruit-card:hover .fruit-name {
+            color: var(--primary-color);
+        }
+
+        .fruit-price {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            /* 新增：价格数字入场动画 */
+            animation: countUp 0.5s ease;
+        }
+
+        /* 新增：数字增长动画 */
+        @keyframes countUp {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .fruit-desc {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            height: 40px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            /* 新增：描述文本动画 */
+            transition: color 0.3s ease;
+        }
+
+        /* 新增：悬停时改变描述颜色 */
+        .fruit-card:hover .fruit-desc {
+            color: var(--text-dark);
+        }
+
+        .add-cart-btn {
+            width: 100%;
+            padding: 0.6rem 1.2rem;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            /* 新增：按钮入场动画 */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 新增：按钮点击波纹效果 */
+        .add-cart-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .add-cart-btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .add-cart-btn:hover {
+            background-color: #40b855;
+            /* 新增：悬停缩放 */
+            transform: scale(1.03);
+            box-shadow: 0 6px 12px rgba(81, 207, 102, 0.3);
+        }
+
+        .add-cart-btn:disabled {
+            background-color: var(--text-gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* --- Toast 提示样式 --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 80%;
+            text-align: center;
+            /* 新增：Toast最大宽度限制 */
+            max-width: 300px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            /* 新增：显示时的弹跳效果 */
+            animation: toastBounce 0.4s ease;
+        }
+
+        /* 新增：Toast弹跳动画 */
+        @keyframes toastBounce {
+            0% {
+                transform: translateX(-50%) translateY(100px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            80% {
+                transform: translateX(-50%) translateY(5px);
+            }
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* --- 购物车侧边面板 --- */
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 380px;
+            max-width: 100%;
+            height: 100vh;
+            background-color: var(--card-bg);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-panel.show {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            /* 新增：标题入场动画 */
+            animation: slideInRight 0.4s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .close-cart {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            transition: var(--transition);
+            cursor: pointer;
+            /* 新增：关闭按钮旋转动画 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .close-cart:hover {
+            color: var(--primary-color);
+            /* 新增：悬停旋转效果 */
+            transform: rotate(90deg);
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
+        .cart-body {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .cart-empty {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: var(--text-gray);
+            gap: 1rem;
+            /* 新增：空购物车图标浮动动画 */
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 新增：浮动动画 */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .cart-empty-icon {
+            font-size: 3rem;
+            /* 新增：图标抖动动画 */
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 7% {
+                transform: rotateZ(0);
+            }
+            15% {
+                transform: rotateZ(-15deg);
+            }
+            20% {
+                transform: rotateZ(10deg);
+            }
+            25% {
+                transform: rotateZ(-10deg);
+            }
+            30% {
+                transform: rotateZ(6deg);
+            }
+            35% {
+                transform: rotateZ(-4deg);
+            }
+            40%, 100% {
+                transform: rotateZ(0);
+            }
+        }
+
+        .cart-item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+            /* 新增：购物车项入场动画 */
+            animation: fadeInItem 0.4s ease;
+        }
+
+        /* 新增：购物车项淡入动画 */
+        @keyframes fadeInItem {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            display: block;
+            /* 新增：购物车图片悬停动画 */
+            transition: transform 0.3s ease;
+        }
+
+        .cart-item-img:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+            /* 新增：名称颜色过渡 */
+            transition: color 0.3s ease;
+        }
+
+        .cart-item-price {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 0.9rem;
+            /* 新增：价格数字动画 */
+            animation: countUp 0.3s ease;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .quantity-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            /* 新增：按钮悬停动画 */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            /* 新增：悬停缩放 */
+            transform: scale(1.2);
+        }
+
+        .quantity-btn:active {
+            /* 新增：点击动画 */
+            transform: scale(0.9);
+        }
+
+        .cart-item-del {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            transition: var(--transition);
+            cursor: pointer;
+            /* 新增：删除按钮悬停动画 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+        }
+
+        .cart-item-del:hover {
+            color: var(--primary-color);
+            /* 新增：悬停旋转效果 */
+            transform: rotate(90deg);
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            /* 新增：底部入场动画 */
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .total-price {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            /* 新增：总价数字动画 */
+            animation: countUp 0.5s ease;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .clear-cart-btn {
+            flex: 1;
+            padding: 0.8rem;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            font-weight: 500;
+            /* 新增：按钮悬停动画 */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clear-cart-btn:hover {
+            background-color: #e0e0e0;
+            color: var(--text-dark);
+            /* 新增：悬停上浮 */
+            transform: translateY(-2px);
+        }
+
+        .checkout-btn {
+            flex: 2;
+            padding: 0.8rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            font-weight: 500;
+            /* 新增：按钮悬停动画 */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkout-btn:hover {
+            background-color: #e85a5a;
+            /* 新增：悬停上浮 */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .checkout-btn:active {
+            /* 新增：点击效果 */
+            transform: translateY(0);
+        }
+
+        /* --- 遮罩层 --- */
+        .mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            /* 新增：遮罩层淡入动画 */
+            backdrop-filter: blur(0);
+        }
+
+        .mask.show {
+            opacity: 1;
+            visibility: visible;
+            /* 新增：模糊效果 */
+            backdrop-filter: blur(5px);
+        }
+
+        /* --- 页脚 --- */
+        footer {
+            background-color: var(--card-bg);
+            padding: 2rem 0;
+            border-top: 1px solid #eee;
+            /* 新增：页脚入场动画 */
+            animation: slideUp 0.6s ease;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            /* 新增：logo悬停动画 */
+            transition: transform 0.3s ease;
+        }
+
+        .footer-logo:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-links a {
+            transition: var(--transition);
+            /* 新增：链接悬停动画 */
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        /* 新增：链接下划线动画 */
+        .footer-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-links a:hover::after {
+            width: 100%;
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            /* 新增：版权文字脉冲动画 */
+            animation: textPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* --- 响应式适配 --- */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                margin-top: 0.5rem;
+            }
+
+            .goods-container {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .cart-panel {
+                width: 100%;
+            }
+        }
+
+        /* === 新增：加载完成后的动画延迟 === */
+        .fruit-card:nth-child(1) { animation-delay: 0.1s; }
+        .fruit-card:nth-child(2) { animation-delay: 0.2s; }
+        .fruit-card:nth-child(3) { animation-delay: 0.3s; }
+        .fruit-card:nth-child(4) { animation-delay: 0.4s; }
+        .fruit-card:nth-child(5) { animation-delay: 0.5s; }
+        .fruit-card:nth-child(6) { animation-delay: 0.6s; }
+        .fruit-card:nth-child(7) { animation-delay: 0.7s; }
+        .fruit-card:nth-child(8) { animation-delay: 0.8s; }
+
+        /* === 新增：购物车图标弹跳动画 === */
+        .cart-wrapper.bounce {
+            animation: cartBounce 0.5s ease;
+        }
+
+        @keyframes cartBounce {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.2) rotate(-10deg);
+            }
+            50% {
+                transform: scale(0.9) rotate(10deg);
+            }
+            75% {
+                transform: scale(1.1) rotate(-5deg);
+            }
+        }
+
+        /* === 新增：选中商品脉冲动画 === */
+        .fruit-card.pulse {
+            animation: cardPulse 0.4s ease;
+        }
+
+        @keyframes cardPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.03);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="loader-icon"></div>
+    </div>
+
+    <!-- 导航栏 -->
+    <header>
+        <nav>
+            <div class="logo">
+                <span>🍎</span>
+                <span>果真鲜</span>
+            </div>
+
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="search-input" placeholder="搜索水果名称...">
+            </div>
+
+            <div class="nav-links">
+                <a href="#">首页</a>
+                <a href="#">全部水果</a>
+                <a href="#">优惠活动</a>
+                <a href="#">我的订单</a>
+            </div>
+
+            <div class="cart-wrapper" id="cart-toggle">
+                <div class="cart-icon">🛒</div>
+                <span id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 商品分类 -->
+    <div class="category-section">
+        <div class="category-list">
+            <div class="category-item active" data-category="all">全部水果</div>
+            <div class="category-item" data-category="apple">苹果类</div>
+            <div class="category-item" data-category="banana">香蕉类</div>
+            <div class="category-item" data-category="berry">浆果类</div>
+            <div class="category-item" data-category="citrus">柑橘类</div>
+        </div>
+    </div>
+
+    <!-- 商品卡片区域 -->
+    <div class="goods-container" id="goods-container">
+        <!-- 商品由JS动态渲染 -->
+    </div>
+
+    <!-- 购物车侧边面板 -->
+    <div class="cart-panel" id="cart-panel">
+        <div class="cart-header">
+            <span>我的购物车</span>
+            <div class="close-cart" id="close-cart">✕</div>
+        </div>
+
+        <div class="cart-body" id="cart-body">
+            <div class="cart-empty" id="cart-empty">
+                <div class="cart-empty-icon">🛒</div>
+                <p>购物车还是空空的~</p>
+                <p>快去挑选喜欢的水果吧！</p>
+            </div>
+
+            <div class="cart-item-list" id="cart-item-list" style="display: none;"></div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>总计：</span>
+                <span class="total-price" id="total-price">¥0.00</span>
+            </div>
+
+            <div class="cart-actions">
+                <button class="clear-cart-btn" id="clear-cart">清空购物车</button>
+                <button class="checkout-btn">去结算</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div class="mask" id="mask"></div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-logo">
+                <span>🍎</span>
+                <span>果真鲜</span>
+            </div>
+
+            <div class="footer-links">
+                <a href="#">关于我们</a>
+                <a href="#">联系客服</a>
+                <a href="#">配送说明</a>
+                <a href="#">隐私政策</a>
+            </div>
+
+            <p class="copyright">© 2026 果真鲜 版权所有 | 每天一个果，医生远离我</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. 全局数据定义（确保数据初始化完整） ---
+        let totalCount = 0; // 购物车总数量
+        let totalPrice = 0; // 购物车总金额
+        // 商品列表（带价格、库存、分类，确保每个商品属性完整）
+        const fruitList = [
+            {
+                id: 1,
+                name: "红富士苹果",
+                price: 9.9,
+                stock: 20,
+                category: "apple",
+                desc: "脆甜多汁，富含维生素C，山东烟台产地直供",
+                imgSrc: "苹果.jpg"
+            },
+            {
+                id: 2,
+                name: "进口香蕉",
+                price: 5.9,
+                stock: 30,
+                category: "banana",
+                desc: "软糯香甜，补充钾元素，菲律宾进口",
+                imgSrc: "香蕉.webp"
+            },
+           
+            {
+                id: 3,
+                name: "无籽西瓜",
+                price: 12.9,
+                stock: 25,
+                category: "citrus",
+                desc: "人，吃瓜，就吃无籽西瓜",
+                imgSrc: "西瓜.jpg"
+            },
+            {
+                id: 4,
+                name: "丹东草莓",
+                price: 15.9,
+                stock: 18,
+                category: "apple",
+                desc: "丹东草莓，顶呱呱，人们吃了，笑哈哈",
+                imgSrc: "草莓.webp"
+            },
+           
+            {
+                id: 5,
+                name: "沃柑",
+                price: 8.9,
+                stock: 22,
+                category: "citrus",
+                desc: "皮薄肉厚，汁水充足，广西武鸣产地",
+                imgSrc: "橙子.webp"
+            },
+            {
+                id: 6,
+                name: "皇帝蕉",
+                price: 7.9,
+                stock: 16,
+                category: "banana",
+                desc: "小巧玲珑，甜度更高，泰国进口",
+                imgSrc: "香蕉.webp"
+            }
+        ];
+        // 购物车商品明细（确保数组初始化为空，无冗余数据）
+        let cartItemList = [];
+        // 全局Toast定时器（避免重复声明）
+        window.toastTimer = null;
+
+        // --- 2. 页面初始化（确保所有资源加载完成后执行） ---
+        window.addEventListener('load', function() {
+            // 隐藏加载动画（延迟800ms，提升体验）
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                if (loader) loader.classList.add('hidden');
+            }, 800);
+
+            // 渲染商品列表（确保初始渲染完整）
+            renderFruitList(fruitList);
+
+            // 绑定所有事件（确保事件不重复绑定）
+            bindEvents();
+
+            // 初始化图片防破图（确保所有图片都有兜底）
+            initImgErrorHandler();
+
+            // 新增：初始化滚动监听
+            initScrollAnimation();
+        });
+
+        // --- 3. 渲染商品列表（确保渲染逻辑无漏洞） ---
+        function renderFruitList(list) {
+            const goodsContainer = document.getElementById('goods-container');
+            if (!goodsContainer) return; // 容错：避免元素不存在报错
+            goodsContainer.innerHTML = '';
+
+            // 无匹配商品时显示友好提示
+            if (list.length === 0) {
+                goodsContainer.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-gray);">暂无匹配的商品~</div>';
+                return;
+            }
+
+            // 循环渲染商品卡片
+            list.forEach((fruit, index) => {
+                if (!fruit) return; // 容错：跳过无效商品
+                const fruitCard = document.createElement('div');
+                fruitCard.className = 'fruit-card';
+                fruitCard.dataset.id = fruit.id;
+                fruitCard.dataset.category = fruit.category;
+                // 新增：设置动画延迟
+                fruitCard.style.animationDelay = `${index * 0.1}s`;
+
+                // 库存标签样式与文本判断
+                const isOutOfStock = fruit.stock <= 0;
+                const stockTagClass = isOutOfStock ? 'stock-tag out-of-stock' : 'stock-tag';
+                const stockText = isOutOfStock ? '已售罄' : `库存：${fruit.stock}`;
+                const btnDisabled = isOutOfStock ? 'disabled' : '';
+                const btnText = isOutOfStock ? '已售罄' : '加入购物车';
+
+                // 商品卡片HTML（确保模板语法正确）
+                fruitCard.innerHTML = `
+                    <div class="${stockTagClass}">${stockText}</div>
+                    <img src="${fruit.imgSrc}" alt="${fruit.name}" class="fruit-img">
+                    <div class="fruit-info">
+                        <h3 class="fruit-name">${fruit.name}</h3>
+                        <p class="fruit-price">¥${formatPrice(fruit.price)}</p>
+                        <p class="fruit-desc">${fruit.desc}</p>
+                        <button class="add-cart-btn" ${btnDisabled} onclick="addToCart(${fruit.id})">
+                            ${btnText}
+                        </button>
+                    </div>
+                `;
+
+                goodsContainer.appendChild(fruitCard);
+            });
+        }
+
+        // --- 4. 绑定所有事件（确保事件绑定完整，无遗漏） ---
+        function bindEvents() {
+            // 购物车显示/隐藏相关元素
+            const cartToggle = document.getElementById('cart-toggle');
+            const closeCart = document.getElementById('close-cart');
+            const cartPanel = document.getElementById('cart-panel');
+            const mask = document.getElementById('mask');
+            const clearCartBtn = document.getElementById('clear-cart');
+            const searchInput = document.getElementById('search-input');
+            const categoryItems = document.querySelectorAll('.category-item');
+
+            // 购物车弹出（确保点击生效，滚动锁定）
+            if (cartToggle) {
+                cartToggle.addEventListener('click', () => {
+                    if (cartPanel) cartPanel.classList.add('show');
+                    if (mask) {
+                        mask.classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            }
+
+            // 购物车关闭（确保多种方式可关闭，滚动恢复）
+            const closeCartHandler = () => {
+                if (cartPanel) cartPanel.classList.remove('show');
+                if (mask) {
+                    mask.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            };
+
+            if (closeCart) closeCart.addEventListener('click', closeCartHandler);
+            if (mask) mask.addEventListener('click', closeCartHandler);
+
+            // 分类筛选（确保分类切换正确，激活状态同步）
+            if (categoryItems.length > 0) {
+                categoryItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        // 移除所有激活状态
+                        categoryItems.forEach(ci => ci.classList.remove('active'));
+                        // 当前分类激活
+                        item.classList.add('active');
+                        // 获取分类标识
+                        const category = item.dataset.category || 'all';
+                        // 筛选商品
+                        let filteredList = [...fruitList]; // 深拷贝，避免原数组被修改
+                        if (category !== 'all') {
+                            filteredList = fruitList.filter(fruit => fruit.category === category);
+                        }
+                        // 重新渲染
+                        renderFruitList(filteredList);
+                    });
+                });
+            }
+
+            // 搜索筛选（确保实时搜索，与分类联动）
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const keyword = (e.target.value || '').trim().toLowerCase();
+                    // 获取当前激活分类
+                    const activeCategory = document.querySelector('.category-item.active')?.dataset.category || 'all';
+                    // 先按分类筛选
+                    let filteredList = [...fruitList];
+                    if (activeCategory !== 'all') {
+                        filteredList = fruitList.filter(fruit => fruit.category === activeCategory);
+                    }
+                    // 再按关键词搜索
+                    if (keyword) {
+                        filteredList = filteredList.filter(fruit => 
+                            fruit.name.toLowerCase().includes(keyword)
+                        );
+                    }
+                    // 重新渲染
+                    renderFruitList(filteredList);
+                });
+            }
+
+            // 清空购物车（确保确认提示，数据重置完整）
+            if (clearCartBtn) {
+                clearCartBtn.addEventListener('click', () => {
+                    // 购物车为空时提示
+                    if (cartItemList.length === 0) {
+                        showToast('购物车已经是空的啦~');
+                        return;
+                    }
+                    // 确认提示，防止误操作
+                    if (!confirm('确定要清空购物车吗？')) return;
+
+                    // 恢复所有商品库存（确保库存准确回滚）
+                    cartItemList.forEach(cartItem => {
+                        const fruit = fruitList.find(item => item.id === cartItem.id);
+                        if (fruit) {
+                            fruit.stock += cartItem.quantity;
+                        }
+                    });
+
+                    // 重置购物车数据
+                    cartItemList = [];
+                    totalCount = 0;
+                    totalPrice = 0;
+
+                    // 更新所有UI
+                    updateCartDisplay();
+                    updateCartPanel();
+                    renderFruitList(fruitList);
+                    showToast('购物车已清空');
+                });
+            }
+        }
+
+        // --- 5. 核心功能：加入购物车（确保逻辑严谨，无异常） ---
+        function addToCart(fruitId) {
+            // 查找商品（容错：避免无效ID）
+            const fruit = fruitList.find(item => item.id === fruitId);
+            if (!fruit) {
+                showToast('无效的商品，请刷新页面重试');
+                return;
+            }
+            // 库存判断
+            if (fruit.stock <= 0) {
+                showToast(`${fruit.name}已售罄，无法加入购物车`);
+                return;
+            }
+
+            // 查找购物车中已有商品
+            const existingItemIndex = cartItemList.findIndex(item => item.id === fruitId);
+            if (existingItemIndex > -1) {
+                // 已有商品：增加数量
+                cartItemList[existingItemIndex].quantity++;
+            } else {
+                // 新增商品：添加到购物车
+                cartItemList.push({
+                    id: fruit.id,
+                    name: fruit.name,
+                    price: fruit.price,
+                    quantity: 1,
+                    imgSrc: fruit.imgSrc
+                });
+            }
+
+            // 更新库存、总数量、总金额
+            fruit.stock--;
+            totalCount++;
+            totalPrice += fruit.price;
+
+            // 更新所有UI
+            updateCartDisplay();
+            updateCartPanel();
+            renderFruitList(fruitList);
+
+            // 新增：为商品卡片添加脉冲动画
+            const clickedCard = document.querySelector(`.fruit-card[data-id="${fruitId}"]`);
+            if (clickedCard) {
+                clickedCard.classList.add('pulse');
+                setTimeout(() => {
+                    clickedCard.classList.remove('pulse');
+                }, 400);
+            }
+
+            // 新增：购物车图标弹跳动画
+            const cartWrapper = document.getElementById('cart-toggle');
+            if (cartWrapper) {
+                cartWrapper.classList.add('bounce');
+                setTimeout(() => {
+                    cartWrapper.classList.remove('bounce');
+                }, 500);
+            }
+
+            // 随机提示文案（提升体验，确保模板字符串生效）
+            const tips = [
+                `🛒 已把 ${fruit.name} 扔进购物车，比前任还甜！`,
+                `😳 哎呀手滑，${fruit.name} 自己跑进来了！`,
+                `🎉 ${fruit.name} 正在打包，准备去你肚子里旅游。`,
+                `💰 虽然花钱会心疼，但 ${fruit.name} 真的很香。`
+            ];
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            showToast(randomTip);
+        }
+
+        // --- 6. 减少购物车商品数量（确保逻辑与加入购物车对称） ---
+        function reduceCartItem(fruitId) {
+            // 查找购物车商品
+            const existingItemIndex = cartItemList.findIndex(item => item.id === fruitId);
+            if (existingItemIndex === -1) {
+                showToast('该商品不在购物车中');
+                return;
+            }
+            const cartItem = cartItemList[existingItemIndex];
+            const fruit = fruitList.find(item => item.id === fruitId);
+            if (!fruit) return;
+
+            // 数量判断
+            if (cartItem.quantity > 1) {
+                // 数量>1：减少数量
+                cartItem.quantity--;
+                totalCount--;
+                totalPrice -= cartItem.price;
+                fruit.stock++; // 恢复库存
+            } else {
+                // 数量=1：删除商品
+                totalCount--;
+                totalPrice -= cartItem.price;
+                fruit.stock++; // 恢复库存
+                cartItemList.splice(existingItemIndex, 1);
+            }
+
+            // 更新所有UI
+            updateCartDisplay();
+            updateCartPanel();
+            renderFruitList(fruitList);
+            showToast(`已减少 ${cartItem.name} 数量`);
+        }
+
+        // --- 7. 删除购物车商品（确保库存完整恢复） ---
+        function deleteCartItem(fruitId) {
+            // 查找购物车商品
+            const existingItemIndex = cartItemList.findIndex(item => item.id === fruitId);
+            if (existingItemIndex === -1) return;
+            const cartItem = cartItemList[existingItemIndex];
+            const fruit = fruitList.find(item => item.id === fruitId);
+            if (!fruit) return;
+
+            // 恢复库存（批量恢复对应数量）
+            fruit.stock += cartItem.quantity;
+
+            // 更新总数量、总金额
+            totalCount -= cartItem.quantity;
+            totalPrice -= cartItem.price * cartItem.quantity;
+
+            // 删除商品
+            cartItemList.splice(existingItemIndex, 1);
+
+            // 更新所有UI
+            updateCartDisplay();
+            updateCartPanel();
+            renderFruitList(fruitList);
+            showToast(`已删除 ${cartItem.name}`);
+        }
+
+        // --- 8. 更新购物车数字与总价UI（确保动画生效，价格格式化） ---
+        function updateCartDisplay() {
+            const cartCountEl = document.getElementById('cart-count');
+            const totalPriceEl = document.getElementById('total-price');
+
+            // 更新购物车数字与动画
+            if (cartCountEl) {
+                cartCountEl.innerText = totalCount;
+                // 跳动动画
+                cartCountEl.style.transform = 'scale(1.5)';
+                cartCountEl.style.transition = 'transform 0.1s ease';
+                // 恢复原大小
+                setTimeout(() => {
+                    cartCountEl.style.transform = 'scale(1)';
+                }, 100);
+            }
+
+            // 更新总价
+            if (totalPriceEl) {
+                totalPriceEl.innerText = `¥${formatPrice(totalPrice)}`;
+            }
+        }
+
+        // --- 9. 更新购物车面板（确保商品明细渲染完整） ---
+        function updateCartPanel() {
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartItemListEl = document.getElementById('cart-item-list');
+            const totalPriceEl = document.getElementById('total-price');
+            if (!cartEmpty || !cartItemListEl || !totalPriceEl) return;
+
+            // 更新总价
+            totalPriceEl.innerText = `¥${formatPrice(totalPrice)}`;
+
+            // 购物车为空时的显示
+            if (cartItemList.length === 0) {
+                cartEmpty.style.display = 'flex';
+                cartItemListEl.style.display = 'none';
+                return;
+            }
+
+            // 购物车有商品时的渲染
+            cartEmpty.style.display = 'none';
+            cartItemListEl.style.display = 'flex';
+            cartItemListEl.innerHTML = '';
+
+            // 渲染每个购物车商品
+            cartItemList.forEach(item => {
+                if (!item) return;
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                // 商品HTML（确保图片防破图）
+                cartItem.innerHTML = `
+                    <img src="${item.imgSrc}" alt="${item.name}" class="cart-item-img" onError="this.src='https://picsum.photos/60/60?random= ${item.id}';">
+                    <div class="cart-item-info">
+                        <h4 class="cart-item-name">${item.name}</h4>
+                        <p class="cart-item-price">¥${formatPrice(item.price)}</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="quantity-btn" onclick="reduceCartItem(${item.id})">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn" onclick="addToCart(${item.id})">+</button>
+                    </div>
+                    <div class="cart-item-del" onclick="deleteCartItem(${item.id})">✕</div>
+                `;
+                cartItemListEl.appendChild(cartItem);
+            });
+        }
+
+        // --- 10. 显示Toast提示（确保正常显示与隐藏，无重复） ---
+        function showToast(msg) {
+            let toast = document.querySelector('.toast');
+            // 创建Toast元素（若不存在）
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+
+            // 设置提示文本并显示
+            toast.innerText = msg || '操作成功';
+            toast.classList.add('show');
+
+            // 清除之前的定时器，避免冲突
+            if (window.toastTimer) {
+                clearTimeout(window.toastTimer);
+                window.toastTimer = null;
+            }
+
+            // 3秒后隐藏
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- 11. 图片防破图初始化（确保所有图片都有兜底方案） ---
+        function initImgErrorHandler() {
+            // 监听DOM加载完成
+            document.addEventListener('DOMContentLoaded', () => {
+                const allImgs = document.querySelectorAll('img');
+                allImgs.forEach(img => {
+                    // 绑定error事件
+                    img.addEventListener('error', function() {
+                        const randomNum = Math.floor(Math.random() * 100);
+                        // 根据图片类名适配不同尺寸
+                        if (this.classList.contains('cart-item-img')) {
+                            this.src = `https://picsum.photos/60/60?random= ${randomNum}`;
+                        } else {
+                            this.src = `https://picsum.photos/280/200?random= ${randomNum}`;
+                        }
+                        this.alt = '水果默认图';
+                    });
+                });
+            });
+        }
+
+        // --- 12. 新增：滚动动画 ---
+        function initScrollAnimation() {
+            let lastScrollTop = 0;
+            const header = document.querySelector('header');
+            
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (header) {
+                    if (scrollTop > lastScrollTop && scrollTop > 100) {
+                        // 向下滚动，隐藏导航栏
+                        header.classList.add('header-hidden');
+                    } else {
+                        // 向上滚动，显示导航栏
+                        header.classList.remove('header-hidden');
+                    }
+                }
+                
+                lastScrollTop = scrollTop;
+            });
+        }
+
+        // --- 13. 工具函数：价格格式化（确保保留两位小数，避免浮点误差） ---
+        function formatPrice(price) {
+            // 先转数字，再保留两位小数
+            const numPrice = Number(price);
+            if (isNaN(numPrice)) return '0.00';
+            return numPrice.toFixed(2);
+        }
+    </script>
+</body>
+</html>
